@@ -1,105 +1,46 @@
-#!/bin/bash
-set -x
+#!/usr/bin/env bash
+# Checks that an ECS service is running tasks on its current task definition.
+# Usage: ./check_ecs_task.sh <cluster> <service>
+# Exits 0 when stable, 1 when the service does not stabilise within the retry window.
+set -euo pipefail
 
-CLUSTER=exp-dev-cluster # CLUSTER NAME HERE
-FAMILY=exp-dev-app # ECS SERVICE NAME HERE
+CLUSTER="${1:-${CLUSTER:-}}"
+SERVICE="${2:-${SERVICE:-}}"
+REGION="${AWS_REGION:-us-east-1}"
+RETRIES="${RETRIES:-6}"
+DELAY="${DELAY:-30}"
 
-taskdef=$(aws ecs list-task-definitions --region us-east-1 --output text --query taskDefinitionArns[0])
-for i in $taskdef; do
-echo taskdef = $taskdef
-if [ "$taskdef" == "None" ]; then
- echo "no task is running"
- exit 1
+if [[ -z "$CLUSTER" || -z "$SERVICE" ]]; then
+  echo "Usage: $0 <cluster> <service>  (or set CLUSTER and SERVICE)" >&2
+  exit 2
 fi
-done
 
-defstatus=$(aws ecs describe-task-definition --region us-east-1 --task-definition $taskdef --output text --query taskDefinition.status)
-echo $defstatus
-sleep 3s ; echo check-1
-if [ "$defstatus" == "ACTIVE" ]; then
-task=$(aws ecs list-tasks --cluster $CLUSTER --desired-status RUNNING --region us-east-1 --output text --query taskArns[0])
-  echo taskarn = $task
+ecs() { aws ecs --region "$REGION" --output text "$@"; }
 
-  fi
-for i in $task; do
+for ((attempt = 1; attempt <= RETRIES; attempt++)); do
+  read -r desired running taskdef < <(ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
+    --query 'services[0].[desiredCount,runningCount,taskDefinition]')
 
-  if [ "$i" == "None" ]; then
-     for n in {1..6};
-      do
-
-       echo "Taskarn is NONE so Retrying count , $n"
-       echo "Sleep 30s...please wait"
-       sleep 3;
-       echo "Checking the task..."
-       task=$(aws ecs list-tasks --cluster $CLUSTER --desired-status RUNNING --region us-east-1 --output text --query taskArns[0])
-       if [ "$task" != "None" ];then
-          echo "TASKARN IS STABLE"
-
-          break
-
-       else
-          echo "Taskarn is NONE so Retrying count , $n"
-          echo "Sleep 30s...please wait"
-          sleep 3;
-          task=$(aws ecs list-tasks --cluster $CLUSTER --desired-status RUNNING --region us-east-1 --output text --query taskArns[0])
-          if [ "$n" == "6" ];then
-            if [ "$task" == "None" ];then
-             echo "UNSTABLE"
-             exit 0
-            fi
-          else
-            echo  " task $task"
-             #$i = task
-
-       fi
-    fi
-done
-    fi
-
-done
-
-for i in $task; do
-    taskdefarn=$(aws ecs describe-tasks --tasks $task  --cluster $CLUSTER --region us-east-1 --output text --query tasks[0].taskDefinitionArn)
-    Status=$(aws ecs describe-tasks --tasks $i  --cluster $CLUSTER --region us-east-1 --output text --query tasks[0].lastStatus)
-    echo taskstatus = $Status
-    echo taskdef = $taskdef
-    echo taskdefarn $taskdefarn
-
-
-get_stable(){
-echo "CHECKING THE STATUS OF TASK"
-for i in {1..6};
-do
-
-  if [ "$Status" == "RUNNING" -a "$taskdef" == "$taskdefarn" ];then
-     retval=1
-
-     break
-
-  else
-     echo "Unstable ...Retrying count,$i"
-     echo "Sleep 30s...please wait"
-     sleep 3;
-     retval=2
+  # Tasks that are RUNNING on the service's current task definition
+  current=0
+  task_arns=$(ecs list-tasks --cluster "$CLUSTER" --service-name "$SERVICE" --desired-status RUNNING --query 'taskArns[]')
+  if [[ -n "$task_arns" && "$task_arns" != "None" ]]; then
+    # shellcheck disable=SC2086  # task_arns is a whitespace-separated list of ARNs
+    current=$(ecs describe-tasks --cluster "$CLUSTER" --tasks $task_arns \
+      --query "length(tasks[?lastStatus=='RUNNING' && taskDefinitionArn=='$taskdef'])")
   fi
 
+  echo "[$attempt/$RETRIES] desired=$desired running=$running on-current-taskdef=$current ($taskdef)"
+  if [[ "$desired" -gt 0 && "$current" -ge "$desired" ]]; then
+    echo "STABLE"
+    exit 0
+  fi
+
+  if ((attempt < RETRIES)); then
+    echo "Not stable yet, retrying in ${DELAY}s..."
+    sleep "$DELAY"
+  fi
 done
 
-}
-
-#call the function to check stable or not stable
-get_stable
-   if [ "$retval" ==  1 ]  ;then
-       echo "STABLE"
-   else
-       echo "Unstable ....retry"
-       get_stable
-        if [ "$retval" !=  1 ]  ;then
-            echo "UNSTABLE"
-        else
-            echo "STABLE"
-
-        fi
-   fi
-
-done
+echo "UNSTABLE"
+exit 1

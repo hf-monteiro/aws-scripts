@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-import random
+import secrets
 import string
 import pyperclip
 import sys
 
 def main():
-    if len(sys.argv) <= 1:
-        print("You need to specify a length for the secret")
-        exit(-1)
+    if len(sys.argv) <= 1 or not sys.argv[1].isdigit() or int(sys.argv[1]) < 1:
+        print("You need to specify a positive length for the secret")
+        sys.exit(1)
     secretLength = int(sys.argv[1])
-    secret = []
-    for i in range(secretLength):
-        seed = string.ascii_letters + string.punctuation + string.digits
-        secret.append(random.choice(seed))
-    secret = "".join(secret)
+    # secrets (not random) uses a cryptographically secure source
+    seed = string.ascii_letters + string.punctuation + string.digits
+    secret = "".join(secrets.choice(seed) for _ in range(secretLength))
     pyperclip.copy(secret)
     print(f"The generated secret is: {secret}. It has been copied to your clipboard.")
 

@@ -2,7 +2,6 @@
 import argparse
 import json
 import sys
-from typing import Iterable
 
 import boto3
 import botocore.exceptions
