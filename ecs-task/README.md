@@ -6,46 +6,31 @@ This script is designed to interact with AWS Elastic Container Service (ECS) to 
 
 Before running this script, ensure you have:
 
-- AWS CLI installed and configured with appropriate permissions to list and describe ECS task definitions and tasks.
+- AWS CLI installed and configured with permission to describe ECS services and tasks.
 - Bash environment to execute the script.
-
-### Configuration
-
-Set the following variables at the beginning of the script according to your AWS ECS setup:
-
-- `CLUSTER`: The name of the ECS cluster you are monitoring.
-- `FAMILY`: The family name of your task definition (not used in the current script version but reserved for future use).
 
 ### Usage
 
-To use the script, follow these steps:
+```bash
+chmod +x check_ecs_task.sh
+./check_ecs_task.sh <cluster> <service>
+```
 
-1. **Set Executable Permissions:**
+Optional environment variables:
 
-   First, ensure the script is executable by running:
+- `AWS_REGION`: region of the cluster (default `us-east-1`).
+- `RETRIES`: number of checks before giving up (default `6`).
+- `DELAY`: seconds between checks (default `30`).
 
-   ```bash
-   chmod +x check_ecs_tasks.sh
-   ```
+The script:
 
-2. **Execute the Script:**
-
-   Run the script by simply executing it in your terminal:
-
-   ```bash
-   ./check_ecs_tasks.sh
-   ```
-
-The script will:
-
-- Retrieve the latest task definition and check its status.
-- Look for the first running task ARN within the specified cluster.
-- Attempt to find a running task up to 6 times if none is found initially, with a delay of 3 seconds between each retry.
-- Verify if the found task is stable based on its running status and matching task definition ARN.
+- Reads the service's desired count and current task definition.
+- Counts tasks that are `RUNNING` on that task definition, so tasks still on the previous revision don't count.
+- Retries until enough tasks are running or the retries run out.
 
 ### Output
 
-The script outputs the status of the task definition, the ARN of the running task if found, and whether the task is considered "STABLE" or "UNSTABLE" based on the checks performed.
+Each attempt prints the desired, running and up-to-date task counts. The script ends with `STABLE` and exit code `0`, or `UNSTABLE` and exit code `1`, so it can gate a CI deployment step.
 
 ### Important Notes
 
