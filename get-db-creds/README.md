@@ -1,27 +1,30 @@
 # AWS Secrets Manager Script
 
-This README provides a simple guide on how to use the provided Python script to retrieve secrets (such as database credentials) from AWS Secrets Manager for different environments (e.g., development, staging).
-
+This Python script reads database credentials for an environment from AWS Secrets Manager and prints the username. The password is masked unless you ask for it.
 
 ## Installation/Requirements
 
-1. `pip install -r requirements.txt`
+```
+pip install -r requirements.txt
+```
+
+## Secret format
+
+The script reads `dev/your-aws-secret` or `stage/your-aws-secret` (placeholders; edit them in the script). Each secret must be a JSON string with these keys:
+
+```json
+{
+  "GLOBAL_DATASOURCE_USERNAME": "app_user",
+  "GLOBAL_DATASOURCE_PASSWORD": "..."
+}
+```
 
 ## Usage
 
-The script is designed to be executed from the command line and accepts a single optional argument to specify the environment. If no argument is provided, it defaults to the development environment.
+```
+./get-db-creds.py [dev|stage] [--show-password]
+```
 
-
-1. **Running the Script**:
-  - To run the script for the development environment (default):
-    ```
-    ./get-db-creds.py
-    ```
-  - To specify an environment explicitly, pass it as an argument (dev or stage):
-    ```
-    ./get-db-creds.py dev
-    ```
-    or
-    ```
-    ./get-db-creds.py stage
-    ```
+- The environment defaults to `dev`.
+- `--show-password` prints the password; without it the password is shown as `***`.
+- If the secret cannot be read, for example because you are signed in to the wrong account, the script exits with code 1.

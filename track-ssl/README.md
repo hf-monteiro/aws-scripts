@@ -2,29 +2,32 @@
 
 ## Description
 
-This Python script automates the process of adding hosts to be monitored for SSL certificate status using the TrackSSL API. It retrieves an API key from AWS Secrets Manager and uses this key to authenticate and add a specified host to the TrackSSL monitoring service.
+This Python script registers a host for SSL certificate monitoring with the [TrackSSL](https://trackssl.com) API. It reads the TrackSSL API key from AWS Secrets Manager and adds the hostname you pass to your TrackSSL account. It does not check certificates itself; TrackSSL does the monitoring and alerting.
+
+## Requirements
+
+- AWS credentials that can read the `example/track-ssl-key` secret in Secrets Manager (placeholder name; edit it in the script).
+- The secret must hold the TrackSSL API key as JSON:
+
+```json
+{
+  "api-key": "YOUR_TRACKSSL_API_KEY"
+}
+```
 
 ## Installation
 
-1. `python3 -m venv track-ssl`
-2. `pip install -r requirements.txt`
+```
+cd track-ssl
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-ssl.txt
+```
 
-- AWS CLI configured with appropriate credentials that have permissions to access AWS Secrets Manager.
-- An API key for TrackSSL stored in AWS Secrets Manager under the `example/track-ssl-key` secret.
+## Running the Script
 
-## Configuration
+```
+./trackSSL.py <hostname>
+```
 
-1. **AWS CLI Setup**: Ensure your AWS CLI is configured with at least one profile that has permission to access Secrets Manager.
- 
-2. **Secret in AWS Secrets Manager**: Make sure the `example/track-ssl-key` secret exists in Secrets Manager and contains a valid TrackSSL API key in the following JSON format:
- ```json
- {
-   "api-key": "YOUR_TRACKSSL_API_KEY"
- }
-
-
-## Running Script
-
-1. `cd trackSSL`
-2. `source track-ssl/bin/activate`
-3. `./trackSSL.py <hostname>`
+Exit codes: `0` when the host was added or is already monitored, `1` on authorization or payment errors (or a missing secret), and `2` when the API returns an unexpected status.

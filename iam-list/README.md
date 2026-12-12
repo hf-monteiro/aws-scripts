@@ -1,4 +1,4 @@
- # AWS IAM User and Policy Listing Script
+# AWS IAM User and Policy Listing Script
 
 This script is designed to list all IAM users in an AWS account and display all policies attached to each user. It includes policies directly attached to the user, policies attached through groups, and inline policies.
 

@@ -4,7 +4,7 @@ This script is a simple tool designed to generate a random secret (password or t
 
 ## Prerequisites
 
-Before you start, ensure you have Python installed on your computer and the `pyperclip` module available. You can install `pyperclip` using pip and the requirements file:
+Before you start, ensure you have Python installed on your computer and the `pyperclip` module available. You can install `pyperclip` using pip and the requirements file.
 
 ## Installation
 
@@ -21,3 +21,5 @@ Before you start, ensure you have Python installed on your computer and the `pyp
     Replace `<length>` with the number of characters you want your secret string to have.
 
 2. **Retrieve the Secret**: The script will output the generated secret string to the terminal and copy it to your clipboard. You can paste it wherever you need.
+
+On Linux, `pyperclip` needs a clipboard tool such as `xclip`, `xsel` or `wl-clipboard`.

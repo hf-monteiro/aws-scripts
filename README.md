@@ -52,7 +52,7 @@ flowchart LR
 | Script | Language | Description |
 |--------|----------|-------------|
 | `create-role/` | Python | Assumes a role in every AWS Organizations member account and creates a role there that an external account can assume, with `ReadOnlyAccess` attached by default |
-| `ecs-read-simple/` | Bash | Deployment wait loop: polls until a task for the service is RUNNING, up to 5 tries |
+| `ecs-read-simple/` | Bash | Deployment wait loop: polls until a task from the service's task definition family is RUNNING, up to 5 tries; always exits 0 |
 | `ecs-task/` | Bash | Checks that an ECS service runs its desired task count on the current task definition; exits non-zero if it does not stabilise |
 | `gen-secret/` | Python | Generates a random secret of a given length with `secrets` and copies it to the clipboard |
 | `get-db-creds/` | Python | Reads database credentials from Secrets Manager for `dev` or `stage`; masks the password unless `--show-password` is passed |

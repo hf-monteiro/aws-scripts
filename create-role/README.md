@@ -1,21 +1,22 @@
 # AWS Role Creation Script
 
-This Python script automates the creation of AWS IAM roles and attaches a predefined policy to them. It's designed to work with multiple AWS accounts managed through AWS Organizations. The script assumes roles in each account to create a new IAM role that can be assumed by an external entity, specified by its AWS account ID.
+This Python script creates the same IAM role in every account of an AWS Organization. For each member account it assumes an existing admin role, creates a role that a given external AWS account can assume, and attaches a managed policy to it (`ReadOnlyAccess` by default). If the role already exists, it still attaches the policy.
 
 ## Prerequisites
 
-- Python 3.x installed
-- Boto3 installed (`pip install boto3`)
-- AWS CLI configured with at least one profile
-- Permissions to list accounts in AWS Organizations, assume roles, create roles, and attach policies in target accounts
+- Python 3.x with Boto3 (`pip install boto3`)
+- Credentials in the Organizations management account (or a delegated administrator) that can list accounts and assume a role in each member account
+- An existing role in each member account that can create roles and attach policies (default name `terraform`)
 
 ## Usage
 
-1. **Set up your AWS CLI and Boto3**: Ensure you have AWS CLI installed and configured with credentials that have permissions to perform the actions mentioned in prerequisites.
-
-2. **Install dependencies**: If you haven't already, install Boto3 using pip:
-
-3. **Run the Script**: Use the following command to run the script, replacing `<external_account_id>` with the AWS account ID of the external entity that should be allowed to assume the role, and `<role_name>` with the desired name for the IAM role to be created in each account:
 ```sh
-./script.py <external_account_id> <role_name>
+./main.py <external_account_id> <role_name> [--assume-role-name NAME] [--policy-arn ARN]
+```
 
+- `<external_account_id>`: AWS account ID allowed to assume the new role. The trust policy allows that account's root principal.
+- `<role_name>`: name of the role to create in each account.
+- `--assume-role-name`: existing role to assume in each member account (default `terraform`).
+- `--policy-arn`: managed policy to attach (default `arn:aws:iam::aws:policy/ReadOnlyAccess`).
+
+Accounts where the role cannot be assumed are reported on stderr and skipped.
