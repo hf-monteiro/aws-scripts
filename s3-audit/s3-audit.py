@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Audits S3 buckets for public access settings, versioning, and encryption."""
 
-import boto3
 import argparse
 import sys
+
+import boto3
 from botocore.exceptions import ClientError
 
 STATUS = {"Enabled": "ON", "Suspended": "SUSPENDED", "disabled": "OFF"}
