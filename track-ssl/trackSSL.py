@@ -1,9 +1,12 @@
 #!/usr/bin/env python
-import boto3
-import requests
 import json
 import sys
-from botocore.exceptions import ClientError 
+
+import boto3
+import requests
+from botocore.exceptions import ClientError
+
+
 def get_api_key():
     client = boto3.client('secretsmanager')
     try:
@@ -13,12 +16,13 @@ def get_api_key():
     except ClientError as e:
          if e.response['Error']['Code'] == 'ResourceNotFoundException':
             print("Could not find API key in Secrets Manager")
-            exit(1)
+            sys.exit(1)
          elif e.response['Error']['Code'] == 'InternalServerError':
             print("AWS Secrets Manager encountered a problem. Please try again later")
-            exit(1)
+            sys.exit(1)
          else:
-            print("An unknown error occurred trying to retreive the API key. Please try again")
+            print(f"An unknown error occurred trying to retrieve the API key: {e}")
+            sys.exit(1)
     secret = response['SecretString']
     apiKey = json.loads(secret)['api-key']
     return apiKey
@@ -30,7 +34,7 @@ def addHost(apiKey: str, hostName: str):
         "Authorization": f"Bearer {apiKey}",
         "Content-Type": "application/json"
     }
-    response = requests.post(url, headers=headers)
+    response = requests.post(url, headers=headers, timeout=30)
     if response.status_code == 200:
         status = {"code": 0, "message": "Host already monitored"}
     elif response.status_code == 201:
@@ -45,7 +49,8 @@ def addHost(apiKey: str, hostName: str):
 
 def main():
     if len(sys.argv) < 2:
-        print("Missing required arguments")
+        print(f"Usage: {sys.argv[0]} <hostname>")
+        sys.exit(1)
     host = sys.argv[1]
     apiKey = get_api_key()
     status = addHost(apiKey, host)
@@ -53,8 +58,10 @@ def main():
         print(f"Success! {status['message']}")
     elif status["code"] == 1:
         print(f"Failed! {status['message']}")
+        sys.exit(1)
     else:
         print("Unknown status")
+        sys.exit(2)
 
 if __name__ == "__main__":
     main()

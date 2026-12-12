@@ -4,9 +4,10 @@ Finds EC2 security groups with ingress rules open to the internet
 (0.0.0.0/0 or ::/0) and reports the affected ports and protocols.
 """
 
-import boto3
 import argparse
 import sys
+
+import boto3
 
 DANGEROUS_PORTS = {22, 3389, 5432, 3306, 1433, 27017, 6379, 9200, 11211}
 
