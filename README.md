@@ -1,5 +1,7 @@
 # AWS Automation Scripts
 
+[![CI](https://github.com/hf-monteiro/aws-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/hf-monteiro/aws-scripts/actions/workflows/ci.yml)
+
 A collection of operational Python and Bash scripts for AWS account automation, ECS deployment checks, Secrets Manager reads, SSL certificate monitoring, IAM inspection, and role creation workflows.
 
 ## Architecture
