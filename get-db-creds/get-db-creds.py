@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-import boto3
-import sys
-import json
 import argparse
+import json
+import sys
+
+import boto3
+
 
 def main():
     parser = argparse.ArgumentParser(description="Read database credentials metadata from AWS Secrets Manager")
@@ -22,9 +24,9 @@ def main():
         rawResponse = client.get_secret_value(
         SecretId = secret
     )
-    except client.exceptions.ClientError as e:
+    except client.exceptions.ClientError:
         print(f"Could not find {secret} please ensure that you are authenticated to the correct AWS account")
-        exit(1)
+        sys.exit(1)
 
     response = json.loads(rawResponse["SecretString"])
 
