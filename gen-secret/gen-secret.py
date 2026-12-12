@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 import secrets
 import string
-import pyperclip
 import sys
+
+import pyperclip
+
 
 def main():
     if len(sys.argv) <= 1 or not sys.argv[1].isdigit() or int(sys.argv[1]) < 1:

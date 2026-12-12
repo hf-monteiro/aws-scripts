@@ -1,9 +1,12 @@
 #!/usr/bin/env python
-import boto3
-import requests
 import json
 import sys
-from botocore.exceptions import ClientError 
+
+import boto3
+import requests
+from botocore.exceptions import ClientError
+
+
 def get_api_key():
     client = boto3.client('secretsmanager')
     try:

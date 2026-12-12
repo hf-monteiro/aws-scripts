@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-import boto3
-import sys
-import json
 import argparse
+import json
+import sys
+
+import boto3
+
 
 def main():
     parser = argparse.ArgumentParser(description="Read database credentials metadata from AWS Secrets Manager")
